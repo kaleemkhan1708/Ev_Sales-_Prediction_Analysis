@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EV Dashboard</title>
+    <meta charset="UTF-8">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        .buttons {
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            padding: 10px 20px;
+            border: none;
+            background-color: #ccc;
+            margin-right: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background-color: #aaa;
+            color: white;
+        }
+
+        .toggle-btn.active {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        #analytics-section, #prediction-section {
+            display: none;
+        }
+
+        .chart {
+            margin-bottom: 40px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔋 EV Dashboard</h1>
+
+    <div class="buttons">
+        <button id="btn-analytics" class="toggle-btn">📊 Analytics</button>
+        <button id="btn-predict" class="toggle-btn">🤖 Prediction</button>
+    </div>
+
+    <!-- Analytics Section -->
+    <div id="analytics-section">
+        {% for chart in charts %}
+        <div class="chart">
+            {{ chart | safe }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Prediction Section -->
+    <div id="prediction-section">
+        <form method="POST" id="prediction-form">
+            <label>Year: <input type="number" name="year" required></label>
+            <label>Month:
+                <select name="month">
+                     <option disabled selected value="">-- Select Month --</option>
+                    {% for month in months %}
+                    <option>{{ month }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>State:
+                <select name="state">
+                    <option disabled selected value="">-- Select State --</option>
+                    {% for state in states %}
+                    <option>{{ state }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Vehicle Type:
+                <select name="vehicle_type">
+                    <option disabled selected value="">-- Select Type --</option>
+                    {% for vt in vehicle_types %}
+                    <option>{{ vt }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <br><br>
+            <button type="submit">Predict</button>
+        </form>
+
+        {% if prediction is not none %}
+        <h2>📈 Predicted EV Sales: {{ prediction }}</h2>
+        <div class="chart">
+    {{ prediction_chart | safe }}
+</div>
+{% endif %}
+
+    </div>
+
+    <script>
+        const btnAnalytics = document.getElementById("btn-analytics");
+        const btnPredict = document.getElementById("btn-predict");
+        const analyticsSection = document.getElementById("analytics-section");
+        const predictionSection = document.getElementById("prediction-section");
+
+        // Set tab based on server-passed variable
+        window.onload = function () {
+            const activeTab = "{{ active_tab }}";
+
+            if (activeTab === "prediction") {
+                predictionSection.style.display = "block";
+                analyticsSection.style.display = "none";
+                btnPredict.classList.add("active");
+                btnAnalytics.classList.remove("active");
+                document.getElementById("prediction-form").reset();  // Optional: clear form
+            } else {
+                analyticsSection.style.display = "block";
+                predictionSection.style.display = "none";
+                btnAnalytics.classList.add("active");
+                btnPredict.classList.remove("active");
+            }
+        };
+
+        // Manual tab switching
+        btnAnalytics.addEventListener("click", () => {
+            analyticsSection.style.display = "block";
+            predictionSection.style.display = "none";
+            btnAnalytics.classList.add("active");
+            btnPredict.classList.remove("active");
+        });
+
+        btnPredict.addEventListener("click", () => {
+            analyticsSection.style.display = "none";
+            predictionSection.style.display = "block";
+            btnPredict.classList.add("active");
+            btnAnalytics.classList.remove("active");
+        });
+    </script>
+</body>
+</html>
